@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能去水印工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 密码验证界面 -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <h2>🔐 访问验证</h2>
+            <p>请输入访问密码</p>
+            <input type="password" id="passwordInput" placeholder="请输入密码" class="password-input">
+            <button id="loginBtn" class="btn-primary">验证</button>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div class="main-app" id="mainApp" style="display: none;">
+        <!-- 标签页导航 -->
+        <div class="tabs">
+            <div class="tab active" data-tab="video">视频解析</div>
+            <div class="tab" data-tab="image">图片去水印</div>
+        </div>
+
+        <!-- 视频解析标签页 -->
+        <div class="tab-content active" id="videoTab">
+            <div class="container">
+                <h1>视频解析工具</h1>
+                <p>粘贴分享链接，解析视频内容</p>
+                
+                <div class="link-input-area">
+                    <h3>粘贴分享链接</h3>
+                    <textarea id="linkInput" placeholder="例如：4.89 03/24 cNJ:/ K@W.md 随意"搭讪"韩国美女，印度富人区的三哥能有多自信？ # 外国人 # 歪果仁真会玩 # 印度 # 旅行 # 看世界  https://v.douyin.com/ZOqdo9qsYuY/ 复制此链接，打开Dou音搜索，直接观看视频！"></textarea>
+                    <button id="extractBtn" class="btn-primary">提取链接</button>
+                </div>
+
+                <div class="extracted-link" id="extractedLink" style="display: none;">
+                    <h3>提取的链接</h3>
+                    <div class="link-display" id="linkDisplay"></div>
+                    <button id="parseBtn" class="btn-primary">开始解析</button>
+                </div>
+
+                <div class="video-result" id="videoResult" style="display: none;">
+                    <h3>解析结果</h3>
+                    
+                    <!-- 视频信息 -->
+                    <div class="video-info-card">
+                        <div class="video-meta">
+                            <h4 id="videoTitle"></h4>
+                            <div class="video-details">
+                                <span class="video-type" id="videoType">视频</span>
+                                <span class="video-status" id="videoStatus">解析成功</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 视频预览区域 -->
+                        <div class="video-preview-container">
+                            <div class="video-tabs">
+                                <div class="video-tab active" data-tab="video-preview">视频预览</div>
+                                <div class="video-tab" data-tab="cover-preview">封面预览</div>
+                            </div>
+                            
+                            <div class="video-preview-content">
+                                <div class="preview-panel active" id="videoPreview">
+                                    <video id="videoPlayer" controls preload="metadata" style="display: block;">
+                                        您的浏览器不支持视频播放
+                                    </video>
+                                    <div class="video-loading" id="videoLoading" style="display: none;">
+                                        <div class="loading-spinner"></div>
+                                        <p>视频加载中...</p>
+                                    </div>
+                                </div>
+                                <div class="preview-panel" id="coverPreview">
+                                    <img id="videoCover" alt="视频封面" style="display: block;">
+                                    <div class="cover-loading" id="coverLoading" style="display: none;">
+                                        <div class="loading-spinner"></div>
+                                        <p>封面加载中...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 预览控制 -->
+                        <div class="preview-controls">
+                            <button id="testPlayBtn" class="btn-secondary">测试播放</button>
+                            <button id="fullscreenBtn" class="btn-secondary">全屏预览</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 下载区域 -->
+                    <div class="download-section">
+                        <h4>下载选项</h4>
+                        <div class="download-info">
+                            <div class="file-info">
+                                <span class="file-label">视频文件：</span>
+                                <span class="file-url" id="videoUrlDisplay"></span>
+                            </div>
+                            <div class="file-info">
+                                <span class="file-label">封面文件：</span>
+                                <span class="file-url" id="coverUrlDisplay"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="controls">
+                            <button id="downloadVideoBtn" class="btn-primary">
+                                <span class="btn-icon">📥</span>
+                                下载视频
+                            </button>
+                            <button id="downloadCoverBtn" class="btn-secondary">
+                                <span class="btn-icon">🖼️</span>
+                                下载封面
+                            </button>
+                            <button id="downloadAllBtn" class="btn-primary">
+                                <span class="btn-icon">📦</span>
+                                打包下载
+                            </button>
+                            <button id="newVideoBtn" class="btn-secondary">
+                                <span class="btn-icon">🔄</span>
+                                解析新视频
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图片去水印标签页 -->
+        <div class="tab-content" id="imageTab">
+            <div class="container">
+                <h1>图片去水印工具</h1>
+                <p>上传图片，自动去除水印</p>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <h3>点击或拖拽上传图片</h3>
+                    <p>支持 JPG、PNG、GIF 格式</p>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                </div>
+
+                <div class="preview-container" id="previewContainer" style="display: none;">
+                    <h3>原始图片</h3>
+                    <img id="originalImage" alt="原始图片">
+                    
+                    <div class="controls">
+                        <button id="processBtn" class="btn-primary">开始去水印</button>
+                        <button id="clearBtn" class="btn-secondary">重新选择</button>
+                    </div>
+                </div>
+
+                <div class="result-container" id="resultContainer" style="display: none;">
+                    <h3>处理结果</h3>
+                    <div class="image-comparison">
+                        <div class="image-box">
+                            <h4>原始图片</h4>
+                            <img id="beforeImage" alt="处理前">
+                        </div>
+                        <div class="image-box">
+                            <h4>处理后</h4>
+                            <img id="afterImage" alt="处理后">
+                        </div>
+                    </div>
+                    
+                    <div class="processing-info" id="processingInfo" style="display: none;">
+                        <h4>处理信息</h4>
+                        <div class="info-content">
+                            <p>原始尺寸: <span id="originalSize"></span></p>
+                            <p>处理后尺寸: <span id="processedSize"></span></p>
+                            <p>检测到水印区域: <span id="watermarkAreas"></span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button id="downloadBtn" class="btn-primary">下载处理后的图片</button>
+                        <button id="resetBtn" class="btn-secondary">处理新图片</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>正在处理，请稍候...</p>
+        </div>
+    </div>
+
+    <canvas id="canvas" style="display: none;"></canvas>
+    
+    <script src="script.js"></script>
+</body>
+</html>
